@@ -1,0 +1,30 @@
+### 1. Create product (expect 201 Created)
+POST http://localhost:8081/api/products
+Content-Type: application/json
+
+{
+  "name": "Laptop",
+  "description": "Dell Inspiron",
+  "price": 55000,
+  "quantity": 10
+}
+
+### 2. Get all products (expect 200 OK)
+GET http://localhost:8081/api/products
+
+### 3. Get product by ID (expect 200 OK)
+GET http://localhost:8081/api/products/1
+
+### 4. Update product (expect 200 OK)
+PUT http://localhost:8081/api/products/1
+Content-Type: application/json
+
+{
+  "name": "Laptop",
+  "description": "Dell Inspiron Updated",
+  "price": 58000,
+  "quantity": 8
+}
+
+### 5. Delete product (expect 204 No Content)
+DELETE http://localhost:8081/api/products/1
