@@ -1,0 +1,80 @@
+@baseUrl = http://localhost:8083
+
+### 1. Create order (expect 201 Created)
+POST {{baseUrl}}/api/orders
+Content-Type: application/json
+
+{
+  "userId": 1,
+  "productId": 1,
+  "quantity": 2,
+  "totalPrice": 199.98,
+  "status": "CREATED"
+}
+
+### 2. List all orders (expect 200 OK)
+GET {{baseUrl}}/api/orders
+
+### 3. Fetch order by ID (expect 200 OK)
+GET {{baseUrl}}/api/orders/2
+
+### 4. Update order (expect 200 OK)
+PUT {{baseUrl}}/api/orders/1
+Content-Type: application/json
+
+{
+  "userId": 1,
+  "productId": 1,
+  "quantity": 3,
+  "totalPrice": 299.97,
+  "status": "CONFIRMED"
+}
+
+### 5. Delete order (expect 204 No Content)
+DELETE {{baseUrl}}/api/orders/1
+```[cite: 10]
+
+### Overwrite `requests.http` in PowerShell
+Run this inside `order-service` (`PS ...\order-service>`):
+
+```powershell
+$http = @"
+@baseUrl = http://localhost:8083
+
+### 1. Create order (expect 201 Created)
+POST {{baseUrl}}/api/orders
+Content-Type: application/json
+
+{
+  "userId": 1,
+  "productId": 1,
+  "quantity": 2,
+  "totalPrice": 199.98,
+  "status": "CREATED"
+}
+
+### 2. List all orders (expect 200 OK)
+GET {{baseUrl}}/api/orders
+
+### 3. Fetch order by ID (expect 200 OK)
+GET {{baseUrl}}/api/orders/1
+
+### 4. Update order (expect 200 OK)
+PUT {{baseUrl}}/api/orders/2
+Content-Type: application/json
+
+{
+  "userId": 1,
+  "productId": 1,
+  "quantity": 3,
+  "totalPrice": 299.97,
+  "status": "CONFIRMED"
+}
+
+### 5. Delete order (expect 204 No Content)
+DELETE {{baseUrl}}/api/orders/1
+"@
+[System.IO.File]::WriteAllText((Join-Path $PWD "requests.http"), ($http -replace "`r?`n", "`r`n"), (New-Object System.Text.UTF8Encoding $false))
+```[cite: 10]
+
+If you're using the VS Code REST Client extension, you can click **Send Request** above each block; otherwise, run the matching `curl.exe` calls from a second terminal while `order-service` is running on `8083`[cite: 10].

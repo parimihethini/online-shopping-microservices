@@ -1,0 +1,46 @@
+@baseUrl = http://localhost:8082
+
+### 1. Create user (expect 201 Created)
+POST {{baseUrl}}/api/users
+Content-Type: application/json
+
+{
+  "name": "Hethini",
+  "email": "hethini@example.com"
+}
+
+### 2. List all users (expect 200 OK)
+GET {{baseUrl}}/api/users
+
+### 3. Fetch user by ID (expect 200 OK with saved row)
+GET {{baseUrl}}/api/users/1
+
+### 4. Update user (expect 200 OK)
+PUT {{baseUrl}}/api/users/1
+Content-Type: application/json
+
+{
+  "name": "Hethini Updated",
+  "email": "hethini@example.com"
+}
+
+### 5. Duplicate email check (expect DB constraint error / 500 unless 409 handler added)
+POST {{baseUrl}}/api/users
+Content-Type: application/json
+
+{
+  "name": "Duplicate User",
+  "email": "hethini@example.com"
+}
+
+### 6. Validation check — blank fields (expect 400 Bad Request)
+POST {{baseUrl}}/api/users
+Content-Type: application/json
+
+{
+  "name": "",
+  "email": ""
+}
+
+### 7. Delete user (expect 204 No Content)
+DELETE {{baseUrl}}/api/users/1
