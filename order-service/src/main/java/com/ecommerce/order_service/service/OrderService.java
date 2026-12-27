@@ -2,19 +2,20 @@ package com.ecommerce.order_service.service;
 
 import com.ecommerce.order_service.entity.Order;
 import com.ecommerce.order_service.exception.OrderNotFoundException;
+import com.ecommerce.order_service.messaging.OrderCreatedEvent;
+import com.ecommerce.order_service.messaging.OrderEventPublisher;
 import com.ecommerce.order_service.repository.OrderRepository;
 import java.util.List;
 import org.springframework.stereotype.Service;
 
 @Service
 public class OrderService {
-
     private final OrderRepository repository;
-    private final PaymentIntegrationService paymentIntegrationService;
+    private final OrderEventPublisher eventPublisher;
 
-    public OrderService(OrderRepository repository, PaymentIntegrationService paymentIntegrationService) {
+    public OrderService(OrderRepository repository, OrderEventPublisher eventPublisher) {
         this.repository = repository;
-        this.paymentIntegrationService = paymentIntegrationService;
+        this.eventPublisher = eventPublisher;
     }
 
     public Order createOrder(Order order) {
@@ -22,9 +23,15 @@ public class OrderService {
             order.setStatus("CREATED");
         }
         Order saved = repository.save(order);
-        String nextStatus = paymentIntegrationService.resolveStatusAfterPayment(saved);
-        saved.setStatus(nextStatus);
-        return repository.save(saved);
+        eventPublisher.publishOrderCreated(new OrderCreatedEvent(
+            saved.getId(),
+            saved.getUserId(),
+            saved.getProductId(),
+            saved.getQuantity(),
+            saved.getTotalPrice(),
+            saved.getStatus()
+        ));
+        return saved;
     }
 
     public List<Order> getAllOrders() {
